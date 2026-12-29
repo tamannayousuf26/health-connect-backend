@@ -1,0 +1,20 @@
+# Render blueprint: New > Blueprint > pick this repo.
+# Render asks for the "sync: false" values, they are never saved in git.
+services:
+  - type: web
+    name: health-connect-backend
+    runtime: node
+    plan: free
+    # prisma is a dev dependency, so we need --include=dev to run the migrations
+    buildCommand: npm ci --include=dev && npx prisma generate && npx prisma migrate deploy
+    startCommand: node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
