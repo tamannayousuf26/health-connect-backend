@@ -1,0 +1,17 @@
+node_modules
+
+# secrets - never commit these
+.env
+.env.*
+!.env.example
+
+# editor history keeps old copies of .env, so ignore it too
+.history/
+
+# local AI/editor tool files
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+/generated/prisma

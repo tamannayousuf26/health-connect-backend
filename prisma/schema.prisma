@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  patient
+  receptionist
+  doctor
+  admin
+}
+
+enum AppointmentStatus {
+  booked
+  checked_in
+  in_consultation
+  completed
+  cancelled
+  no_show
+  needs_reschedule
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String   @map("password_hash")
+  role         Role     @default(patient)
+  // only for receptionists: the branch they work at
+  branchId     String?  @map("branch_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  branch        Branch?        @relation(fields: [branchId], references: [id])
+  doctorProfile DoctorProfile?
+  appointments  Appointment[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Branch {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  address   String
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  staff          User[]
+  availabilities DoctorAvailability[]
+  appointments   Appointment[]
+
+  @@map("branches")
+}
+
+model DoctorProfile {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @unique @map("user_id") @db.Uuid
+  specialty String
+
+  user           User                 @relation(fields: [userId], references: [id])
+  availabilities DoctorAvailability[]
+  appointments   Appointment[]
+  queueStates    QueueState[]
+
+  @@map("doctor_profiles")
+}
+
+// weekly schedule: "Dr X sits at branch Y every Sunday 09:00-13:00"
+model DoctorAvailability {
+  id          String  @id @default(uuid()) @db.Uuid
+  doctorId    String  @map("doctor_id") @db.Uuid
+  branchId    String  @map("branch_id") @db.Uuid
+  weekday     Int // 0 = Sunday ... 6 = Saturday
+  startTime   String  @map("start_time") // "HH:mm", Asia/Dhaka
+  endTime     String  @map("end_time") // "HH:mm", Asia/Dhaka
+  slotMinutes Int     @default(15) @map("slot_minutes")
+  isActive    Boolean @default(true) @map("is_active")
+
+  doctor DoctorProfile @relation(fields: [doctorId], references: [id])
+  branch Branch        @relation(fields: [branchId], references: [id])
+
+  @@unique([doctorId, weekday, startTime])
+  @@map("doctor_availability")
+}
+
+// the unique index that stops double booking comes in phase 3,
+// because prisma can not write a filtered index for us
+model Appointment {
+  id             String            @id @default(uuid()) @db.Uuid
+  patientId      String            @map("patient_id") @db.Uuid
+  doctorId       String            @map("doctor_id") @db.Uuid
+  branchId       String            @map("branch_id") @db.Uuid
+  scheduledStart DateTime          @map("scheduled_start") @db.Timestamptz(3)
+  scheduledEnd   DateTime          @map("scheduled_end") @db.Timestamptz(3)
+  status         AppointmentStatus @default(booked)
+  serialNumber   Int?              @map("serial_number") // given at check-in
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient User          @relation(fields: [patientId], references: [id])
+  doctor  DoctorProfile @relation(fields: [doctorId], references: [id])
+  branch  Branch        @relation(fields: [branchId], references: [id])
+
+  @@index([doctorId, scheduledStart])
+  @@index([branchId, scheduledStart])
+  @@index([patientId])
+  @@map("appointments")
+}
+
+// one row per doctor per day
+model QueueState {
+  doctorId     String   @map("doctor_id") @db.Uuid
+  businessDate DateTime @map("business_date") @db.Date
+  lastSerial   Int      @default(0) @map("last_serial") // last serial given at check-in
+  nowServing   Int      @default(0) @map("now_serving") // serial the doctor is seeing now
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  doctor DoctorProfile @relation(fields: [doctorId], references: [id])
+
+  @@id([doctorId, businessDate])
+  @@map("queue_state")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  title     String
+  message   String
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// who changed what, and when
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  entity    String
+  entityId  String   @map("entity_id")
+  action    String
+  oldValue  Json?    @map("old_value")
+  newValue  Json?    @map("new_value")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
