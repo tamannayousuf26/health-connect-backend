@@ -3,7 +3,8 @@
 API for booking doctor appointments and following the queue live, for a clinic with many branches.
 
 - Frontend repo: https://github.com/tamannayousuf26/health-connect-frontend
-- API docs (Swagger): `/api-docs` on the running server
+- Live site: https://health-connect-frontend-vercel.vercel.app
+- Live API docs (Swagger): https://health-connect-backend-8squ.onrender.com/api-docs/
 
 **Stack:** Node, Express 5, PostgreSQL (Supabase), Prisma 7, Socket.IO, Zod, JWT, Vitest
 
