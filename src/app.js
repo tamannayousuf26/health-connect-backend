@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { prisma } from './db.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 // app is separate from index.js so tests can import it without starting a server
 const app = express();
@@ -18,6 +19,8 @@ app.get('/api/health', async (req, res) => {
     res.status(503).json({ status: 'error', database: 'down' });
   }
 });
+
+app.use('/api/auth', authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
