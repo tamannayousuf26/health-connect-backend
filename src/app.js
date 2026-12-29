@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { prisma } from './db.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 import appointmentRoutes from './modules/appointments/appointments.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import branchRoutes from './modules/branches/branches.routes.js';
@@ -31,6 +32,7 @@ app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
