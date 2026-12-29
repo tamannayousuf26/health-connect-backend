@@ -2,7 +2,10 @@ import cors from 'cors';
 import express from 'express';
 import { prisma } from './db.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import appointmentRoutes from './modules/appointments/appointments.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import branchRoutes from './modules/branches/branches.routes.js';
+import doctorRoutes from './modules/doctors/doctors.routes.js';
 
 // app is separate from index.js so tests can import it without starting a server
 const app = express();
@@ -21,6 +24,9 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/branches', branchRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/appointments', appointmentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
