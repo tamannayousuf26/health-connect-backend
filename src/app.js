@@ -6,6 +6,7 @@ import appointmentRoutes from './modules/appointments/appointments.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import branchRoutes from './modules/branches/branches.routes.js';
 import doctorRoutes from './modules/doctors/doctors.routes.js';
+import queueRoutes from './modules/queue/queue.routes.js';
 
 // app is separate from index.js so tests can import it without starting a server
 const app = express();
@@ -27,6 +28,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/branches', branchRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/queue', queueRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
