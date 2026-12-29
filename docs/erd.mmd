@@ -1,0 +1,74 @@
+erDiagram
+  users ||--o| doctor_profiles : "is a doctor"
+  branches |o--o{ users : "staff of"
+  doctor_profiles ||--o{ doctor_availability : "weekly hours"
+  branches ||--o{ doctor_availability : "at"
+  users ||--o{ appointments : "patient"
+  doctor_profiles ||--o{ appointments : "doctor"
+  branches ||--o{ appointments : "at"
+  doctor_profiles ||--o{ queue_state : "one per day"
+  users ||--o{ notifications : "gets"
+  users |o--o{ audit_logs : "did"
+
+  users {
+    uuid id PK
+    text name
+    text email UK
+    text phone
+    text password_hash
+    enum role
+    uuid branch_id FK
+  }
+  branches {
+    uuid id PK
+    text name UK
+    text address
+    text phone
+  }
+  doctor_profiles {
+    uuid id PK
+    uuid user_id FK, UK
+    text specialty
+  }
+  doctor_availability {
+    uuid id PK
+    uuid doctor_id FK
+    uuid branch_id FK
+    int weekday
+    text start_time
+    text end_time
+    int slot_minutes
+    bool is_active
+  }
+  appointments {
+    uuid id PK
+    uuid patient_id FK
+    uuid doctor_id FK "uq_active_slot"
+    uuid branch_id FK
+    timestamptz scheduled_start "uq_active_slot"
+    timestamptz scheduled_end
+    enum status
+    int serial_number
+  }
+  queue_state {
+    uuid doctor_id PK, FK
+    date business_date PK
+    int last_serial
+    int now_serving
+  }
+  notifications {
+    uuid id PK
+    uuid user_id FK
+    text title
+    text message
+    timestamptz read_at
+  }
+  audit_logs {
+    uuid id PK
+    uuid actor_id FK
+    text entity
+    text entity_id
+    text action
+    json old_value
+    json new_value
+  }
