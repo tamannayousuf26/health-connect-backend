@@ -4,7 +4,7 @@ import { prisma } from '../src/db.js';
 // demo password, it is also written in the README for the reviewer
 const PASSWORD = 'Demo@1234';
 
-// everything uses upsert, so running the seed twice does not make duplicates
+// running the seed twice is safe, it does not make duplicates
 async function seedUser({ email, ...data }) {
   return prisma.user.upsert({
     where: { email },
@@ -21,17 +21,14 @@ async function seedDoctor({ user, specialty, schedule }) {
     create: { userId: doctorUser.id, specialty },
   });
 
-  for (const { branchId, weekdays, startTime, endTime, slotMinutes } of schedule) {
-    for (const weekday of weekdays) {
-      const key = { doctorId: doctor.id, weekday, startTime };
-      const data = { branchId, endTime, slotMinutes, isActive: true };
-      await prisma.doctorAvailability.upsert({
-        where: { doctorId_weekday_startTime: key },
-        update: data,
-        create: { ...key, ...data },
-      });
-    }
-  }
+  // the doctor may have changed the hours in the app, don't add a second schedule
+  if (await prisma.doctorAvailability.count({ where: { doctorId: doctor.id } })) return;
+
+  await prisma.doctorAvailability.createMany({
+    data: schedule.flatMap(({ weekdays, ...hours }) =>
+      weekdays.map((weekday) => ({ doctorId: doctor.id, weekday, ...hours })),
+    ),
+  });
 }
 
 async function main() {
