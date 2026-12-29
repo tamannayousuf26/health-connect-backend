@@ -8,7 +8,7 @@ if (!process.env.JWT_SECRET) {
   process.exit(1);
 }
 
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 4000;
 
 // express and socket.io share one http server and one port
 const server = http.createServer(app);
