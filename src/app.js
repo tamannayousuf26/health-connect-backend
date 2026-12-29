@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
 import { prisma } from './db.js';
+import { openapi } from './docs/openapi.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import appointmentRoutes from './modules/appointments/appointments.routes.js';
@@ -33,6 +35,8 @@ app.use('/api/appointments', appointmentRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: 'Health Connect API' }));
 
 app.use(notFound);
 app.use(errorHandler);
