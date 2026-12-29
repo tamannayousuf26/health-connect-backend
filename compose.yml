@@ -1,0 +1,13 @@
+# local postgres, only for the automated tests
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    ports:
+      - '127.0.0.1:55433:5432'
+    tmpfs: /var/lib/postgresql/data # nothing is kept, every start is clean
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 1s
+      retries: 30
