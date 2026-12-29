@@ -56,6 +56,8 @@ All accounts use the password `Demo@1234`.
 | Doctor | doctor@healthconnect.dev |
 | Admin | admin@healthconnect.dev |
 
+The seed also adds more doctors, receptionists and patients (`doctor2` to `doctor10`, `reception2` to `reception4`, `patient3` to `patient14`). All names are made up.
+
 ## Tests
 
 The tests need Docker. They use their own local database and never the one in `.env`.
